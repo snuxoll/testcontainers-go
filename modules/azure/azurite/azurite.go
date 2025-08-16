@@ -3,8 +3,8 @@ package azurite
 import (
 	"context"
 	"fmt"
-
 	"github.com/docker/go-connections/nat"
+	"slices"
 
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/wait"
@@ -30,7 +30,8 @@ const (
 // Container represents the Azurite container type used in the module
 type Container struct {
 	testcontainers.Container
-	opts options
+	useTLS bool
+	opts   options
 }
 
 // Deprecated: Use [azure.BlobServiceURL], [azure.QueueServiceURL], or [azure.TableServiceURL] methods instead.
@@ -67,7 +68,12 @@ func (c *Container) serviceURL(ctx context.Context, srv service) (string, error)
 		return "", fmt.Errorf("unknown service: %s", srv)
 	}
 
-	return c.PortEndpoint(ctx, port, "http")
+	proto := "http"
+	if c.useTLS {
+		proto = "https"
+	}
+
+	return c.PortEndpoint(ctx, port, proto)
 }
 
 // Run creates an instance of the Azurite container type
@@ -117,10 +123,15 @@ func Run(ctx context.Context, img string, opts ...testcontainers.ContainerCustom
 		}
 	}
 
+	useTLS := false
+	if slices.Contains(genericContainerReq.Cmd, "--cert") {
+		useTLS = true
+	}
+
 	container, err := testcontainers.GenericContainer(ctx, genericContainerReq)
 	var c *Container
 	if container != nil {
-		c = &Container{Container: container, opts: settings}
+		c = &Container{Container: container, opts: settings, useTLS: useTLS}
 	}
 
 	if err != nil {

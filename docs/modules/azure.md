@@ -61,6 +61,12 @@ In example: `Run(context.Background(), "mcr.microsoft.com/azure-storage/azurite:
 
 When starting the Azurite container, you can pass options in a variadic way to configure it.
 
+#### WithTLS
+
+- Since <TBD>
+
+If you want to enable TLS, you can use `WithTLS(certPath, keyPath string)`.
+
 #### WithInMemoryPersistence
 
 - Since <a href="https://github.com/testcontainers/testcontainers-go/releases/tag/v0.36.0"><span class="tc-version">:material-tag: v0.36.0</span></a>
